@@ -9,6 +9,7 @@ from .budget_demo import router as demo_router
 from .budgets import router as budget_router
 from .config import settings
 from .forecast import router as forecast_router
+from .health import router as health_router
 
 app = FastAPI(title="Budget Assistant")
 app.include_router(auth_router)
@@ -17,6 +18,7 @@ app.include_router(activity_router)
 app.include_router(demo_router)
 app.include_router(bills_router)
 app.include_router(forecast_router)
+app.include_router(health_router)
 
 
 @app.middleware("http")

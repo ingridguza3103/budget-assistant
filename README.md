@@ -256,6 +256,33 @@ The CI workflow provisions its own PostgreSQL database automatically.
 
 ## CI/CD and deployment
 
+### Monitoring endpoints
+
+Both endpoints accept unauthenticated `GET` requests and return JSON with
+`Cache-Control: no-store`. They use the same paths and successful response bodies
+as Calorie Tracker, so an external monitor can use the same checks for both apps.
+
+| Endpoint | HTTP status | Response | Purpose |
+| --- | --- | --- | --- |
+| `/api/health` | `200` | `{"status":"ok"}` | API liveness; does not query the database. |
+| `/api/ready` | `200` | `{"status":"ready","database":"connected"}` | Executes `SELECT 1` against the application's database. |
+| `/api/ready` | `503` | `{"status":"not_ready","database":"unavailable"}` | A database connection, pool timeout, or query failed. |
+
+For the deployed demo:
+
+```bash
+curl --fail-with-body https://budget-assistant-p1y3.onrender.com/api/health
+curl --fail-with-body https://budget-assistant-p1y3.onrender.com/api/ready
+```
+
+Configure the monitoring app to expect HTTP `200` and `status=ok` for liveness,
+and HTTP `200`, `status=ready`, and `database=connected` for readiness. Configure
+its request timeout to allow for the hosting service's initial startup delay.
+The Render blueprint uses `/api/health` for the service health check. For an
+existing Render service, update its Health Check Path to `/api/health` if its
+dashboard settings are not managed by the blueprint. Open `/docs` to inspect
+the endpoint schemas, including the readiness `503` response.
+
 The [CI workflow](.github/workflows/ci.yml) runs for pushes to `main`, pull requests targeting `main`, and manual dispatches. It builds the frontend, applies and checks migrations, runs both test suites, enforces coverage, and uploads reports. SonarQube Cloud analysis is configured on `main` when the required project variables and token are present.
 
 Render deploys from `main` after the configured CI checks pass. [`backend/start.sh`](backend/start.sh) applies pending migrations before starting Uvicorn and serving the compiled frontend. Production database access uses `DATABASE_URL`; Neon supplies PostgreSQL.

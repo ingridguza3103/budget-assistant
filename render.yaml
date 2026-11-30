@@ -5,7 +5,7 @@ services:
     plan: free
     region: frankfurt
     branch: main
-    healthCheckPath: /
+    healthCheckPath: /api/health
     autoDeployTrigger: checksPass
     envVars:
       - key: DATABASE_URL
